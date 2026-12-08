@@ -74,6 +74,12 @@ Notes:
 - `react/react-compiler` is a nursery rule, so it only runs because the React
   config names it explicitly — enabling categories won't pick it up.
 
+- The `campfire` plugin also ships opt-in rules for TanStack Router apps. They
+  are not enabled by the shared config; turn them on in your app:
+  `'campfire/require-route-test-location': 'error'` (specs under `src/routes/`
+  live in a `-tests/` folder) and `'campfire/no-ts-in-route-components': 'error'`
+  (non-component `.ts` modules go in `-helpers/`, not `-components/`).
+
 ## Development
 
 Use [conventional commits](https://www.conventionalcommits.org/) for automatic changelog generation:

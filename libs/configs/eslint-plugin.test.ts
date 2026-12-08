@@ -19,10 +19,12 @@ describe('campfire eslint plugin', () => {
     expect(campfirePlugin.meta?.name).toBe('campfire')
   })
 
-  it('exports the no-color-prop and no-theme-colors rules', () => {
+  it('exports every campfire rule', () => {
     expect(Object.keys(campfirePlugin.rules ?? {}).sort()).toEqual([
       'no-color-prop',
       'no-theme-colors',
+      'no-ts-in-route-components',
+      'require-route-test-location',
     ])
   })
 
