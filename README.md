@@ -78,7 +78,8 @@ Notes:
   don't register them; add them to `jsPlugins` yourself and enable the rules
   you want (the doc comment on each plugin has the config):
   - `configs/oxlint-plugin` (`campfire`): `no-color-prop` and `no-theme-colors`,
-    for migrating off legacy colours and `theme.colors`.
+    for migrating off legacy colours and `theme.colors`. `configs/eslint-plugin`
+    keeps the same rules for ESLint until ESLint is retired.
   - `configs/oxlint-routes-plugin` (`campfire-routes`):
     `require-route-test-location` (specs under `src/routes/` live in a `-tests/`
     folder) and `no-ts-in-route-components` (non-component `.ts` modules go in
