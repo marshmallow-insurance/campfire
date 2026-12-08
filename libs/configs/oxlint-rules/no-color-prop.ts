@@ -1,4 +1,8 @@
-const COLOR_MAP = {
+import { defineRule, type ESTree, type Scope } from '@oxlint/plugins'
+
+type LiteralNode = Extract<ESTree.Node, { type: 'Literal' }>
+
+const COLOR_MAP: Record<string, string> = {
   fairyFloss: 'color.surface.brand.100',
   bubblegum: 'color.surface.brand.200',
   marshmallowPink: 'color.surface.brand.300',
@@ -75,8 +79,7 @@ const DEFAULT_COLOR_PROPS = new Set([
   'activeColor',
 ])
 
-/** @type {import('eslint').Rule.RuleModule} */
-export const noColorPropRule = {
+export const noColorProp = defineRule({
   meta: {
     type: 'problem',
     fixable: 'code',
@@ -102,11 +105,14 @@ export const noColorPropRule = {
     ],
   },
   create(context) {
-    const options = context.options[0] || {}
-    const additionalColorProps = new Set(options.additionalColorProps || [])
+    const options = (context.options[0] ?? {}) as {
+      additionalColorProps?: string[]
+      strictMode?: boolean
+    }
+    const additionalColorProps = new Set(options.additionalColorProps ?? [])
     const strictMode = options.strictMode === true
 
-    function isColorContext(propName, val) {
+    function isColorContext(propName: string, val: string) {
       if (strictMode) return true
       if (!AMBIGUOUS_NAMES.has(val)) return true
       if (DEFAULT_COLOR_PROPS.has(propName)) return true
@@ -114,7 +120,7 @@ export const noColorPropRule = {
       return false
     }
 
-    function isInsideTaggedTemplate(node) {
+    function isInsideTaggedTemplate(node: ESTree.Node) {
       let current = node.parent
       while (current) {
         if (current.type === 'TaggedTemplateExpression') return true
@@ -123,7 +129,7 @@ export const noColorPropRule = {
       return false
     }
 
-    function needsArrowWrapper(node) {
+    function needsArrowWrapper(node: ESTree.Node) {
       let current = node.parent
       while (current) {
         if (
@@ -138,7 +144,11 @@ export const noColorPropRule = {
       return false
     }
 
-    function reportAndFix(node, literalNode, val) {
+    function reportAndFix(
+      node: ESTree.Node,
+      literalNode: LiteralNode,
+      val: string,
+    ) {
       const replacement = COLOR_MAP[val]
       const raw =
         literalNode && typeof literalNode.raw === 'string'
@@ -155,7 +165,7 @@ export const noColorPropRule = {
       })
     }
 
-    function tokenPathToMemberAccess(tokenPath) {
+    function tokenPathToMemberAccess(tokenPath: string) {
       let result = ''
       for (const segment of tokenPath.split('.')) {
         if (/^\d+$/.test(segment)) {
@@ -168,15 +178,18 @@ export const noColorPropRule = {
       return result
     }
 
-    function resolveIdentifierToLiteral(identifierNode) {
+    function resolveIdentifierToLiteral(
+      identifierNode: ESTree.IdentifierReference,
+    ) {
       const scope = context.sourceCode.getScope(identifierNode)
-      let current = scope
+      let current: Scope | null = scope
       while (current) {
         for (const variable of current.variables) {
           if (variable.name === identifierNode.name) {
             for (const def of variable.defs) {
               if (
                 def.type === 'Variable' &&
+                def.node.type === 'VariableDeclarator' &&
                 def.node.init?.type === 'Literal'
               ) {
                 return def.node.init
@@ -284,7 +297,7 @@ export const noColorPropRule = {
         if (node.init?.type === 'Literal') {
           const val = String(node.init.value)
           if (COLOR_KEYS.includes(val)) {
-            const varName = node.id.name
+            const varName = 'name' in node.id ? node.id.name : ''
             if (isColorContext(varName, val)) {
               reportAndFix(node, node.init, val)
             }
@@ -293,4 +306,4 @@ export const noColorPropRule = {
       },
     }
   },
-}
+})

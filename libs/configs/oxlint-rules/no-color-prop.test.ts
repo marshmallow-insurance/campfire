@@ -1,5 +1,5 @@
-import { RuleTester } from 'eslint'
-import { noColorPropRule } from './no-color-prop'
+import { RuleTester, type Rule } from 'eslint'
+import { noColorProp } from './no-color-prop.js'
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -11,7 +11,7 @@ const ruleTester = new RuleTester({
   },
 })
 
-ruleTester.run('no-color-prop', noColorPropRule, {
+ruleTester.run('no-color-prop', noColorProp as unknown as Rule.RuleModule, {
   valid: [
     { name: 'no props at all', code: '<Loader />' },
     { name: 'other props', code: '<Loader height="200px" />' },

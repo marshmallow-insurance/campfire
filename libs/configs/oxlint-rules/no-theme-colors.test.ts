@@ -1,5 +1,5 @@
-import { RuleTester } from 'eslint'
-import { noThemeColorsRule } from './no-theme-colors'
+import { RuleTester, type Rule } from 'eslint'
+import { noThemeColors } from './no-theme-colors.js'
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -51,7 +51,7 @@ const failingBorderCode = `
   \`;
 `
 
-ruleTester.run('no-theme-colors', noThemeColorsRule, {
+ruleTester.run('no-theme-colors', noThemeColors as unknown as Rule.RuleModule, {
   valid: [
     { name: 'old theme font usage', code: fontThemeCode },
     { name: 'new theme colour usage', code: themeCode },

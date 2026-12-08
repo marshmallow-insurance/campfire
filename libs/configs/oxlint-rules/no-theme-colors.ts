@@ -1,5 +1,6 @@
-/** @type {import('eslint').Rule.RuleModule} */
-export const noThemeColorsRule = {
+import { defineRule } from '@oxlint/plugins'
+
+export const noThemeColors = defineRule({
   meta: {
     type: 'problem',
     docs: {
@@ -25,4 +26,4 @@ export const noThemeColorsRule = {
       },
     }
   },
-}
+})
