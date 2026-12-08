@@ -41,7 +41,7 @@ Two configs are available — pick one:
 | Config | Contents |
 |---|---|
 | `configs/oxlint.config` | Framework agnostic: TypeScript, promise and vitest rules |
-| `configs/oxlint.react.config` | The above plus React, React Perf and JSX a11y plugins, campfire's component rules and `react/react-compiler` |
+| `configs/oxlint.react.config` | The above plus React, React Perf and JSX a11y plugins and the React Compiler rules |
 
 Spread it into your app's `oxlint.config.ts`:
 
@@ -73,6 +73,17 @@ Notes:
   `oxlint.config.mts`, not in `.oxlintrc.json`.
 - `react/react-compiler` is a nursery rule, so it only runs because the React
   config names it explicitly — enabling categories won't pick it up.
+
+- Campfire's custom rules ship as opt-in oxlint plugins. The shared configs
+  don't register them; add them to `jsPlugins` yourself and enable the rules
+  you want (the doc comment on each plugin has the config):
+  - `configs/oxlint-plugin` (`campfire`): `no-color-prop` and `no-theme-colors`,
+    for migrating off legacy colours and `theme.colors`. `configs/eslint-plugin`
+    keeps the same rules for ESLint until ESLint is retired.
+  - `configs/oxlint-routes-plugin` (`campfire-routes`):
+    `require-route-test-location` (specs under `src/routes/` live in a `-tests/`
+    folder) and `no-ts-in-route-components` (non-component `.ts` modules go in
+    `-helpers/`, not `-components/`), for TanStack Router apps.
 
 ## Development
 

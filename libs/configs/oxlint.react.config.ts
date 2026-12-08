@@ -11,15 +11,7 @@ import {
 export const extendableConfig = defineConfig({
   extends: [baseExtendableConfig],
   plugins: ['react', 'react-perf', 'jsx-a11y'],
-  jsPlugins: [
-    {
-      name: 'campfire',
-      specifier: '@mrshmllw/campfire/configs/eslint-plugin',
-    },
-  ],
   rules: {
-    'campfire/no-color-prop': 'warn',
-    'campfire/no-theme-colors': 'warn',
     'react-hooks/exhaustive-deps': 'warn', // Downgraded from correctness, too noisy to block on
     // oxlint 1.79 split the nursery `react/react-compiler` rule into one rule per
     // React Compiler diagnostic category. Most of them landed in `correctness`,

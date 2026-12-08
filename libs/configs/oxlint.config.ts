@@ -71,6 +71,14 @@ export const extendableConfig = defineConfig({
         'prefer-spread': 'error',
       },
     },
+    {
+      // Testing Library's `screen` queries are plain functions, so destructuring
+      // them (`const { findByText } = screen`) is a known false positive.
+      files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.test.ts', '**/*.test.tsx'],
+      rules: {
+        'typescript/unbound-method': 'off',
+      },
+    },
   ],
 })
 
