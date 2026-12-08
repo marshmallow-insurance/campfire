@@ -1,20 +1,21 @@
-import { Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
-import campfirePlugin from '../../eslint-plugin.js'
+import { requireRouteTestLocation } from './require-route-test-location.js'
 
-const linter = new Linter({ cwd: '/repo' })
+type Context = Parameters<
+  NonNullable<(typeof requireRouteTestLocation)['create']>
+>[0]
 
-/** Lints an empty file at `filename` and returns how many times the rule reported. */
+/** Runs the rule against a bare filename and returns how many times it reported. */
 function lintFile(filename: string): number {
-  return linter.verify(
-    '',
-    {
-      files: ['**/*.*'],
-      plugins: { campfire: campfirePlugin },
-      rules: { 'campfire/require-route-test-location': 'error' },
+  let reports = 0
+  const context = {
+    filename,
+    report: () => {
+      reports += 1
     },
-    { filename },
-  ).length
+  } as unknown as Context
+  requireRouteTestLocation.create!(context).Program?.({} as never)
+  return reports
 }
 
 describe('require-route-test-location', () => {
@@ -35,20 +36,31 @@ describe('require-route-test-location', () => {
   })
 
   it('allows the cross-route -tests folder at the routes root', () => {
-    expect(lintFile('/repo/src/routes/-tests/shared.spec.ts')).toBe(0)
+    expect(
+      lintFile('/repo/src/routes/-tests/getInstalmentsRefundPlan.spec.ts'),
+    ).toBe(0)
+  })
+
+  it('flags a spec hiding inside -components', () => {
+    expect(
+      lintFile('/repo/src/routes/login/-components/EmailForm.spec.ts'),
+    ).toBe(1)
   })
 
   it('ignores specs outside src/routes', () => {
-    expect(lintFile('/repo/src/components/Tabs/index.spec.tsx')).toBe(0)
+    expect(lintFile('/repo/src/features/payment/BillingAddress.spec.tsx')).toBe(
+      0,
+    )
+    expect(lintFile('/repo/src/utils/abTests.spec.tsx')).toBe(0)
   })
 
-  it('ignores non-spec files in a route', () => {
+  it('ignores non-spec files', () => {
     expect(lintFile('/repo/src/routes/login/index.tsx')).toBe(0)
   })
 
   it('catches .test and .mjs variants', () => {
     expect(lintFile('/repo/src/routes/login/app.test.tsx')).toBe(1)
-    expect(lintFile('/repo/src/routes/login/app.spec.mjs')).toBe(1)
+    expect(lintFile('/repo/src/routes/login/x.spec.mjs')).toBe(1)
   })
 
   it('normalises windows separators', () => {

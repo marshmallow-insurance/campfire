@@ -1,20 +1,21 @@
-import { Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
-import campfirePlugin from '../../eslint-plugin.js'
+import { noTsInRouteComponents } from './no-ts-in-route-components.js'
 
-const linter = new Linter({ cwd: '/repo' })
+type Context = Parameters<
+  NonNullable<(typeof noTsInRouteComponents)['create']>
+>[0]
 
-/** Lints an empty file at `filename` and returns how many times the rule reported. */
+/** Runs the rule against a bare filename and returns how many times it reported. */
 function lintFile(filename: string): number {
-  return linter.verify(
-    '',
-    {
-      files: ['**/*.*'],
-      plugins: { campfire: campfirePlugin },
-      rules: { 'campfire/no-ts-in-route-components': 'error' },
+  let reports = 0
+  const context = {
+    filename,
+    report: () => {
+      reports += 1
     },
-    { filename },
-  ).length
+  } as unknown as Context
+  noTsInRouteComponents.create!(context).Program?.({} as never)
+  return reports
 }
 
 describe('no-ts-in-route-components', () => {

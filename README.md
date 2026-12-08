@@ -74,11 +74,12 @@ Notes:
 - `react/react-compiler` is a nursery rule, so it only runs because the React
   config names it explicitly — enabling categories won't pick it up.
 
-- The `campfire` plugin also ships opt-in rules for TanStack Router apps. They
-  are not enabled by the shared config; turn them on in your app:
-  `'campfire/require-route-test-location': 'error'` (specs under `src/routes/`
-  live in a `-tests/` folder) and `'campfire/no-ts-in-route-components': 'error'`
-  (non-component `.ts` modules go in `-helpers/`, not `-components/`).
+- `configs/oxlint-routes-plugin` is an opt-in oxlint plugin for TanStack Router
+  apps. The shared configs don't register it; add it to `jsPlugins` yourself and
+  enable `campfire-routes/require-route-test-location` (specs under
+  `src/routes/` live in a `-tests/` folder) and
+  `campfire-routes/no-ts-in-route-components` (non-component `.ts` modules go in
+  `-helpers/`, not `-components/`). See the plugin's doc comment for the config.
 
 ## Development
 
